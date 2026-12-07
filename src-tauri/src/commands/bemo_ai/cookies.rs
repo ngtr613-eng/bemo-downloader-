@@ -1011,6 +1011,20 @@ pub fn find_candidate_cookie(
     custom_path: Option<&str>,
     app_data_dir: &Path,
 ) -> Option<PathBuf> {
+    find_candidate_cookie_with_shared_path(
+        platform,
+        custom_path,
+        app_data_dir,
+        shared_cookie_path(platform),
+    )
+}
+
+fn find_candidate_cookie_with_shared_path(
+    platform: &str,
+    custom_path: Option<&str>,
+    app_data_dir: &Path,
+    shared_cookie_path: Option<PathBuf>,
+) -> Option<PathBuf> {
     if let Some(custom) = custom_path {
         let p = PathBuf::from(custom.trim());
         if p.exists() && fs::metadata(&p).map(|m| m.len() > 10).unwrap_or(false) {
@@ -1045,7 +1059,27 @@ pub fn find_candidate_cookie(
         }
     }
 
+    if let Some(path) = shared_cookie_path {
+        if path.exists() && fs::metadata(&path).map(|m| m.len() > 10).unwrap_or(false) {
+            return Some(path);
+        }
+    }
+
     None
+}
+
+fn shared_cookie_path(platform: &str) -> Option<PathBuf> {
+    let domains: &[&str] = match platform.to_ascii_lowercase().as_str() {
+        "instagram" => &["instagram.com"],
+        "tiktok" => &["tiktok.com"],
+        "facebook" => &["facebook.com", "fb.com"],
+        "x" | "twitter" => &["x.com", "twitter.com"],
+        _ => return None,
+    };
+
+    domains
+        .iter()
+        .find_map(|domain| crate::cookies::account_path_for_consumer(domain, None))
 }
 
 #[cfg(test)]
@@ -1073,6 +1107,50 @@ mod tests {
         }
         assert!(!temp_file_path.exists());
 
+        let _ = fs::remove_dir_all(&temp_dir);
+    }
+
+    #[test]
+    fn find_candidate_cookie_uses_shared_cookie_store_after_bemo_ai_cookies() {
+        let temp_dir = std::env::temp_dir().join(format!(
+            "bemo_ai_shared_cookie_test_{}",
+            rand::random::<u32>()
+        ));
+        fs::create_dir_all(&temp_dir).unwrap();
+        let shared_cookie = temp_dir.join("shared_instagram_cookies.txt");
+        fs::write(&shared_cookie, "# Netscape HTTP Cookie File\n").unwrap();
+
+        let resolved = find_candidate_cookie_with_shared_path(
+            "Instagram",
+            None,
+            &temp_dir,
+            Some(shared_cookie.clone()),
+        );
+
+        assert_eq!(resolved, Some(shared_cookie));
+        let _ = fs::remove_dir_all(&temp_dir);
+    }
+
+    #[test]
+    fn find_candidate_cookie_prefers_explicit_cookie_file_to_shared_store() {
+        let temp_dir = std::env::temp_dir().join(format!(
+            "bemo_ai_explicit_cookie_test_{}",
+            rand::random::<u32>()
+        ));
+        fs::create_dir_all(&temp_dir).unwrap();
+        let explicit_cookie = temp_dir.join("explicit_cookies.txt");
+        let shared_cookie = temp_dir.join("shared_instagram_cookies.txt");
+        fs::write(&explicit_cookie, "# Netscape HTTP Cookie File\n").unwrap();
+        fs::write(&shared_cookie, "# Netscape HTTP Cookie File\n").unwrap();
+
+        let resolved = find_candidate_cookie_with_shared_path(
+            "Instagram",
+            explicit_cookie.to_str(),
+            &temp_dir,
+            Some(shared_cookie),
+        );
+
+        assert_eq!(resolved, Some(explicit_cookie));
         let _ = fs::remove_dir_all(&temp_dir);
     }
 

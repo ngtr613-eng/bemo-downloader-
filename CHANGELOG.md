@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.12
+
+- Bemo AI now reuses supported browser-extension cookies from the shared cookie store for profile listings and downloads, avoiding direct Chrome cookie-database access when synced cookies are available.
+
 ## 1.0.11
 
 - Bemo AI: Facebook profile videos and photos now list correctly in Choose items. Listing also reads Facebook post ids and CDN thumbnails returned by gallery-dl instead of depending only on post permalink fields.

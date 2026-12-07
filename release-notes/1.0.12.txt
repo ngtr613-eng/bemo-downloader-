@@ -1,0 +1,1 @@
+Bemo Downloader 1.0.12: Bemo AI now uses browser-extension cookies saved in the shared cookie store for supported profile listings and downloads, avoiding direct Chrome cookie-database access when synced cookies are available.

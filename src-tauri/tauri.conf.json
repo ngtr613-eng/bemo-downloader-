@@ -56,7 +56,7 @@
       }
     },
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhDRENFNzM4Q0QyOUMxNDEKUldSQndTbk5PT2ZjakFHbEJ6Uk9UOFdSUHV5Zm5EZWplcmpLUzcvelU1VmpvTmxvL2xtNzg5ZysK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEY4MDc4QUM0RTFDOEQwRUIKUldUcjBNamh4SW9IK01Id3V0bTlFK05ZVDNtUkp5ejR3NVl2QjRua1p4cXJqVFhibG1qZ0x6bUoK",
       "endpoints": [
         "https://raw.githubusercontent.com/benowebk-sys/bemo-releases/main/latest.json"
       ],
